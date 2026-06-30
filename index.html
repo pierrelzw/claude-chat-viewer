@@ -80,13 +80,29 @@
   .steps em{font-style:normal;color:var(--muted);font-size:.92em}
   .steps code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.85em;
     background:var(--code);padding:1px 6px;border-radius:5px;color:var(--clay-deep)}
+  /* Claude Code locations — collapsed secondary note on the letter */
+  details.cc{margin:18px 0 0;border:1px solid #eadfca;border-radius:10px;background:#fbf7ee;overflow:hidden;
+    opacity:0;animation:fade .6s .6s both}
+  details.cc>summary{cursor:pointer;list-style:none;padding:12px 16px;font:600 13.5px/1.4 var(--serif);
+    color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+  details.cc>summary::-webkit-details-marker{display:none}
+  details.cc>summary::before{content:"▸";font-size:11px;color:var(--clay-deep);transition:transform .12s}
+  details.cc[open]>summary::before{transform:rotate(90deg)}
+  details.cc .cc-body{padding:2px 16px 16px;font-size:13px;line-height:1.7;color:var(--ink-soft);border-top:1px solid #eadfca}
+  details.cc .cc-note{margin:12px 0;padding:10px 12px;background:#f3f5ef;border:1px solid #dde4d4;border-radius:8px;color:#41513c}
+  details.cc table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.5px}
+  details.cc th,details.cc td{border:1px solid #e4dcc9;padding:6px 9px;text-align:left;vertical-align:top}
+  details.cc th{background:#f4efe4;font-weight:600;color:var(--ink)}
+  details.cc code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em;
+    background:var(--code);padding:1px 5px;border-radius:4px;color:var(--clay-deep)}
+  details.cc b{color:var(--ink)}
   @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
   @keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
   @media (max-width:560px){
     .letter{padding:38px 26px 32px}
   }
   @media (prefers-reduced-motion:reduce){
-    .paper,.mark,.hed,.lead,.dz,.privacy,.steps{animation:none!important;opacity:1!important}
+    .paper,.mark,.hed,.lead,.dz,.privacy,.steps,details.cc{animation:none!important;opacity:1!important}
   }
   /* ---------- app ---------- */
   #app{display:none;height:100%;grid-template-columns:320px 1fr}
@@ -193,6 +209,36 @@
         <span class="lk">🔒</span>
         <div><b>全程在你自己的浏览器里打开</b>，文件不上传、不联网，断网也能用。代码<a href="https://github.com/pierrelzw/claude-chat-viewer" target="_blank" rel="noopener">开源可验证</a>。</div>
       </div>
+
+      <details class="cc">
+        <summary>用 Claude Code（命令行 / 桌面端）？会话文件在这里 →</summary>
+        <div class="cc-body">
+          <div class="cc-note"><b>注意：</b>本查看器目前只读 Claude.ai 网页版导出的 <code>conversations.json</code>。
+            Claude Code 把每个会话存在本地，<b>格式不同</b>（命令行版是 <code>.jsonl</code>，桌面 App 是 <code>.json</code>），
+            <b>暂时还打不开</b>，解析支持已规划（见 issue #4 第二阶段）。下面先告诉你这些文件存在哪。</div>
+          <p style="margin:10px 0"><b>命令行版（CLI/TUI）</b>的每个会话是一个 <code>.jsonl</code> 文件，放在主目录下隐藏的
+            <code>.claude</code> 文件夹里。<code>projects/</code> 下的子文件夹名 = 你的工作目录路径，把 <code>/</code> 换成了 <code>-</code>。</p>
+          <table>
+            <thead><tr><th>系统</th><th>会话目录</th><th>打开隐藏目录</th></tr></thead>
+            <tbody>
+              <tr><td><b>macOS</b></td><td><code>~/.claude/projects/&lt;工作目录&gt;/&lt;sessionId&gt;.jsonl</code></td><td>Finder 按 <code>Cmd+Shift+G</code> 粘贴路径；或 <code>Cmd+Shift+.</code> 显示隐藏文件</td></tr>
+              <tr><td><b>Windows</b></td><td><code>%USERPROFILE%\.claude\projects\...</code><br>即 <code>C:\Users\&lt;你&gt;\.claude\projects\...</code></td><td>资源管理器地址栏粘贴路径；或「查看 → 显示 → 隐藏的项目」</td></tr>
+              <tr><td><b>Linux</b></td><td><code>~/.claude/projects/...</code></td><td>文件管理器按 <code>Ctrl+H</code> 显示隐藏文件</td></tr>
+            </tbody>
+          </table>
+          <p style="margin:12px 0"><b>命令行版和桌面 App 是分开存的</b>——官方说明两者「各自维护独立的会话历史」，不是同一个文件夹：</p>
+          <ul style="margin:8px 0;padding-left:1.2em;line-height:1.7">
+            <li>上表的 <code>~/.claude/projects/</code>（<code>.jsonl</code>）是<b>命令行 CLI/TUI</b> 版的。</li>
+            <li><b>Claude Code 桌面 App</b> 的本地会话另存一处：macOS 在
+              <code>~/Library/Application Support/Claude/claude-code-sessions/&lt;账号&gt;/&lt;组织&gt;/</code> 下，文件名形如
+              <code>local_*.json</code>；Windows 在 Claude 应用的数据目录里；Linux 没有桌面 App，用命令行版。</li>
+          </ul>
+          <p style="margin:10px 0">两者都是<b>本地文件，账号被封也不会丢</b>。记不住路径就用下面的命令直接搜：</p>
+          <p style="margin:6px 0"><code>ls ~/.claude/projects</code>（命令行版，macOS / Linux）<br>
+            <code>find ~/Library/Application\ Support/Claude/claude-code-sessions -name 'local_*.json'</code>（桌面 App，macOS）<br>
+            <code>dir %USERPROFILE%\.claude\projects</code>（命令行版，Windows）</p>
+        </div>
+      </details>
     </div>
   </div>
 </div>

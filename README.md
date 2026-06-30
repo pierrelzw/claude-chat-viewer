@@ -51,6 +51,62 @@ shows those as placeholders. This is a limitation of Claude's export, not the vi
 Claude 的导出包含对话**文字**和粘贴的文本附件，但**不含**你上传的图片/PDF 原件，只有文件名。
 查看器会用占位符标出这些缺失文件。这是 Claude 导出本身的限制，不是查看器的问题。
 
+## Using Claude Code? Where your sessions live · 用 Claude Code 的会话在哪里
+
+> **Heads-up / 先说清楚:** this viewer currently reads the **Claude.ai web export**
+> (`conversations.json`). **Claude Code** saves each session locally in a *different*
+> format (the CLI/TUI as `.jsonl`, the desktop app as `.json`), so the viewer **can't
+> open them yet** — parsing support is planned ([issue #4](https://github.com/pierrelzw/claude-chat-viewer/issues/4),
+> Stage 2). The section below tells you where to find those files in the meantime.
+>
+> 本查看器目前读的是 **Claude.ai 网页版导出**（`conversations.json`）。**Claude Code**
+> 把每个会话存在本地，**格式不同**（命令行版是 `.jsonl`，桌面 App 是 `.json`），**暂时还打不开**
+> （解析支持已规划，见 issue #4 第二阶段）。下面先告诉你这些文件在哪。
+
+For the **CLI/TUI**, each session is a `.jsonl` file (one JSON object per line) under
+your home folder's hidden `.claude` directory. The folder name under `projects/` is
+your working directory with `/` replaced by `-`.
+
+**命令行版（CLI/TUI）** 的每个会话是一个 `.jsonl` 文件（每行一个 JSON），放在主目录下隐藏的
+`.claude` 文件夹里；`projects/` 下的子文件夹名就是你的工作目录路径，把 `/` 换成了 `-`。
+
+The **CLI/TUI** and the **desktop app** keep **separate** session history — the
+[official docs](https://code.claude.com/docs/en/desktop) state each maintains its own,
+so they are *not* the same folder.
+
+命令行版（CLI/TUI）和桌面 App **各自维护独立的会话历史**（[官方文档](https://code.claude.com/docs/en/desktop)），**不是**同一个文件夹。
+
+**Claude Code CLI/TUI** — `.jsonl`, one session per file:
+
+| OS · 系统 | Session path · 会话目录 | Open the hidden folder · 打开隐藏目录 |
+|------|------|------|
+| **macOS** | `~/.claude/projects/<encoded-cwd>/<sessionId>.jsonl` | Finder press `Cmd+Shift+G`, paste the path; or `Cmd+Shift+.` toggles hidden files |
+| **Windows** | `%USERPROFILE%\.claude\projects\...` (i.e. `C:\Users\<you>\.claude\projects\...`) | Explorer address bar → paste the path; or View → Show → Hidden items |
+| **Linux** | `~/.claude/projects/...` | File manager `Ctrl+H` shows hidden files |
+
+**Claude Code desktop app · 桌面端** — stored elsewhere, as `local_*.json`:
+
+| OS · 系统 | Desktop-app session path · 桌面端会话目录 |
+|------|------|
+| **macOS** | `~/Library/Application Support/Claude/claude-code-sessions/<accountId>/<orgId>/local_*.json` |
+| **Windows** | Under the Claude app data folder (e.g. `%APPDATA%\Claude\claude-code-sessions\...`) |
+| **Linux** | No desktop app — use the CLI · 无桌面端，用命令行版 |
+
+Both are **local files that survive an account ban**. 两者都是本地文件，账号被封也不会丢。
+
+**Can't find it? List your sessions · 找不到？直接列出来:**
+
+```bash
+# macOS / Linux — CLI/TUI
+ls ~/.claude/projects && find ~/.claude/projects -name '*.jsonl'
+# macOS — desktop app
+find ~/Library/Application\ Support/Claude/claude-code-sessions -name 'local_*.json'
+```
+```powershell
+# Windows PowerShell — CLI/TUI
+dir $env:USERPROFILE\.claude\projects
+```
+
 ## Run locally · 本地运行
 Just download `index.html` and double-click it. 下载 `index.html` 双击即可。
 
