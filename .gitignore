@@ -1,0 +1,4 @@
+# never commit any Claude export data
+*.json
+*.zip
+.DS_Store
