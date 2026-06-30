@@ -14,21 +14,73 @@
   html,body{margin:0;height:100%}
   body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     color:var(--ink);background:var(--bg);}
-  /* ---------- drop screen ---------- */
-  #drop{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:40px;z-index:50;background:var(--bg)}
+  /* ---------- landing / drop screen — "封存的信" ---------- */
+  :root{
+    --paper:#f1ece1; --paper-deep:#e8e1d2; --ink:#2b2722; --ink-soft:#5d564c;
+    --clay:#c96442; --clay-deep:#a44a2e; --gold:#b08a4f;
+    --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif SC",Georgia,"Times New Roman","Times",serif;
+  }
+  #drop{position:fixed;inset:0;z-index:50;overflow-y:auto;
+    display:flex;align-items:center;justify-content:center;padding:48px 22px;
+    background:
+      radial-gradient(120% 90% at 50% -10%, #f7f3ea 0%, var(--paper) 46%, var(--paper-deep) 100%);
+    color:var(--ink)}
   #drop.hide{display:none}
-  #drop .card{max-width:560px;border:2px dashed var(--line);border-radius:18px;padding:48px 40px;background:var(--panel);
-    transition:border-color .15s,background .15s}
-  #drop.drag .card{border-color:var(--accent);background:var(--accent-soft)}
-  #drop h1{margin:0 0 8px;font-size:24px}
-  #drop p{color:var(--muted);margin:6px 0}
-  #drop .logo{font-size:46px;margin-bottom:10px}
-  #pick{display:inline-block;margin-top:22px;background:var(--accent);color:#fff;border:none;border-radius:10px;
-    padding:12px 22px;font-size:15px;cursor:pointer}
-  #pick:hover{filter:brightness(.95)}
-  .hint{font-size:13px;margin-top:26px;color:var(--muted);line-height:1.8}
-  .hint code{background:var(--code);padding:1px 6px;border-radius:5px}
+  /* faint paper grain — inline SVG noise, fully offline */
+  #drop::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .paper{position:relative;width:100%;max-width:600px;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  /* the "letter" sheet */
+  .letter{position:relative;background:linear-gradient(180deg,#fffdf8,#fdfaf2);
+    border:1px solid #e4dcc9;border-radius:4px;padding:52px 52px 44px;
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 26px 60px -28px rgba(90,60,30,.45), 0 6px 18px -10px rgba(90,60,30,.25)}
+  .letter::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:4px 4px 0 0;
+    background:linear-gradient(90deg,var(--clay),var(--gold) 60%,var(--clay))}
+  .mark{font:600 12px/1 var(--serif);letter-spacing:.3em;color:var(--clay-deep);
+    text-transform:uppercase;margin-bottom:30px;opacity:0;animation:fade .6s .1s both}
+  /* the dropzone */
+  .dz{position:relative;border:1.5px dashed #cdbf9f;border-radius:12px;background:#fbf7ee;
+    padding:30px 24px;text-align:center;cursor:pointer;transition:border-color .18s,background .18s,transform .18s;
+    opacity:0;animation:fade .6s .38s both}
+  .dz:hover{border-color:var(--clay);background:#fbf1e9}
+  #drop.drag .dz{border-color:var(--clay);background:#f8ebe2;border-style:solid;transform:scale(1.012)}
+  #drop.drag .dz .ring{transform:translateY(-3px)}
+  .dz .ring{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--clay-deep);font-size:20px;transition:transform .18s}
+  .dz .dz-t{font:600 15.5px/1.4 var(--serif);color:var(--ink)}
+  .dz .dz-t code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em;
+    background:var(--code);padding:2px 7px;border-radius:5px;color:var(--clay-deep)}
+  .dz .dz-or{font-size:12.5px;color:var(--muted);margin:11px 0}
+  #pick{appearance:none;background:var(--clay);color:#fff;border:none;border-radius:9px;
+    padding:11px 26px;font:600 14.5px/1 var(--serif);letter-spacing:.02em;cursor:pointer;
+    box-shadow:0 8px 18px -8px rgba(164,74,46,.7);transition:filter .15s,transform .12s}
+  #pick:hover{filter:brightness(1.04)}
+  #pick:active{transform:translateY(1px)}
+  /* privacy reassurance — the emotional anchor */
+  .privacy{display:flex;gap:11px;align-items:flex-start;margin:22px 0 6px;padding:13px 16px;
+    background:#f3f5ef;border:1px solid #dde4d4;border-radius:10px;
+    font-size:13.5px;line-height:1.65;color:#41513c;opacity:0;animation:fade .6s .46s both}
+  .privacy .lk{flex:none;width:24px;height:24px;border-radius:50%;background:#e2ebda;color:#4d6b41;
+    display:grid;place-items:center;font-size:13px;margin-top:1px}
+  .privacy b{color:#2f4a2a}
+  /* the 3 steps */
+  .steps{list-style:none;margin:24px 0 0;padding:22px 0 0;border-top:1px solid #eadfca;
+    counter-reset:s;opacity:0;animation:fade .6s .54s both}
+  .steps li{display:flex;gap:14px;align-items:flex-start;padding:9px 0;font-size:14px;color:var(--ink-soft)}
+  .steps .n{flex:none;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;
+    font:600 13px/1 var(--serif);color:var(--clay-deep);background:var(--accent-soft);border:1px solid #ecd7cb}
+  .steps b{color:var(--ink);font-weight:600}
+  .steps em{font-style:normal;color:var(--muted);font-size:.92em}
+  .steps code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.85em;
+    background:var(--code);padding:1px 6px;border-radius:5px;color:var(--clay-deep)}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  @media (max-width:560px){
+    .letter{padding:38px 26px 32px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .paper,.mark,.dz,.privacy,.steps{animation:none!important;opacity:1!important}
+  }
   /* ---------- app ---------- */
   #app{display:none;height:100%;grid-template-columns:320px 1fr}
   #app.show{display:grid}
@@ -107,18 +159,29 @@
 <body>
 
 <div id="drop">
-  <div class="card">
-    <div class="logo">💬</div>
-    <h1>Claude 对话查看器</h1>
-    <p>把 Claude 数据导出里的 JSON 文件拖到这里</p>
-    <p style="font-size:13px">主要是 <b>conversations.json</b>（可一起选 memories.json、users.json）</p>
-    <input id="file" type="file" accept=".json,application/json" multiple hidden>
-    <br><button id="pick">选择 JSON 文件</button>
-    <div id="err" class="err"></div>
-    <div class="hint">
-      • 完全在你的浏览器里打开，<b>数据不会上传到任何地方</b><br>
-      • 在 Claude 网页版 → Settings → Privacy → Export data 可以导出你自己的数据<br>
-      • 找不到文件？解压下载的 <code>.zip</code>，里面就有这些 <code>.json</code>
+  <div class="paper">
+    <div class="letter">
+      <div class="mark">Claude 对话查看器</div>
+
+      <div class="dz" id="dz">
+        <div class="ring">↓</div>
+        <div class="dz-t">把 <code>conversations.json</code> 拖到这里</div>
+        <div class="dz-or">—— 或者 ——</div>
+        <input id="file" type="file" accept=".json,application/json" multiple hidden>
+        <button id="pick">选择文件</button>
+        <div id="err" class="err"></div>
+      </div>
+
+      <ol class="steps">
+        <li><span class="n">1</span><div><b>解压</b>官方邮件里的 <code>.zip</code> 压缩包</div></li>
+        <li><span class="n">2</span><div>找到里面的 <code>conversations.json</code><br><em>（memories.json、users.json 也可以一起选上）</em></div></li>
+        <li><span class="n">3</span><div><b>拖进上面的框</b>，或点「选择文件」</div></li>
+      </ol>
+
+      <div class="privacy">
+        <span class="lk">🔒</span>
+        <span><b>全程本地打开</b>，文件不上传。</span>
+      </div>
     </div>
   </div>
 </div>
@@ -389,7 +452,8 @@ function renderMain(tab){
 
 /* ---------------- events ---------------- */
 const drop=document.getElementById("drop");
-document.getElementById("pick").onclick=()=>document.getElementById("file").click();
+document.getElementById("pick").onclick=e=>{e.stopPropagation();document.getElementById("file").click();};
+document.getElementById("dz").onclick=()=>document.getElementById("file").click();
 document.getElementById("file").onchange=e=>handleFiles(e.target.files);
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag");}));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();if(ev!=="drop")drop.classList.remove("drag");}));
