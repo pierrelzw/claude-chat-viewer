@@ -22,9 +22,16 @@ it without internet).
 
 ## How to use · 用法
 
-1. Export your data from Claude: **claude.ai → Settings → Privacy → Export data**.
-   You'll get an email with a `.zip`; unzip it.
-   从 Claude 导出数据：**claude.ai → Settings → Privacy → Export data**，邮件里会有个 `.zip`，解压。
+1. Get your Claude data export — it always arrives as an **emailed `.zip`**. Unzip it and
+   find `conversations.json`.
+   - **If your account still works:** **claude.ai → Settings → Privacy → Export data**, then
+     wait for the email.
+   - **If your account was suspended/banned:** Claude emails the export to you automatically —
+     just open that email. You don't need to log in.
+
+   拿到 Claude 的数据导出 —— 它**总是以邮件附带的 `.zip`** 形式发来。解压后找到 `conversations.json`。
+   - **账号还能登：** **claude.ai → Settings → Privacy → Export data**，然后等邮件。
+   - **账号被封/被停用：** Claude 会主动把导出邮件寄给你，直接打开那封邮件即可，无需登录。
 2. Open the [viewer](https://pierrelzw.github.io/claude-chat-viewer/).
 3. Drag `conversations.json` onto the page (optionally also `memories.json` and `users.json`).
    把 `conversations.json` 拖到页面上（可一起拖 `memories.json`、`users.json`）。
