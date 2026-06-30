@@ -21,7 +21,7 @@
     --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif SC",Georgia,"Times New Roman","Times",serif;
   }
   #drop{position:fixed;inset:0;z-index:50;overflow-y:auto;
-    display:flex;align-items:center;justify-content:center;padding:48px 22px;
+    display:flex;align-items:flex-start;justify-content:center;padding:48px 22px;
     background:
       radial-gradient(120% 90% at 50% -10%, #f7f3ea 0%, var(--paper) 46%, var(--paper-deep) 100%);
     color:var(--ink)}
@@ -29,7 +29,7 @@
   /* faint paper grain — inline SVG noise, fully offline */
   #drop::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .paper{position:relative;width:100%;max-width:600px;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .paper{position:relative;width:100%;max-width:600px;margin:auto;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
   /* the "letter" sheet */
   .letter{position:relative;background:linear-gradient(180deg,#fffdf8,#fdfaf2);
     border:1px solid #e4dcc9;border-radius:4px;padding:52px 52px 44px;
@@ -84,7 +84,7 @@
   details.cc{margin:18px 0 0;border:1px solid #eadfca;border-radius:10px;background:#fbf7ee;overflow:hidden;
     opacity:0;animation:fade .6s .6s both}
   details.cc>summary{cursor:pointer;list-style:none;padding:12px 16px;font:600 13.5px/1.4 var(--serif);
-    color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+    color:var(--ink-soft);display:flex;align-items:center;gap:8px;scroll-margin-top:16px}
   details.cc>summary::-webkit-details-marker{display:none}
   details.cc>summary::before{content:"▸";font-size:11px;color:var(--clay-deep);transition:transform .12s}
   details.cc[open]>summary::before{transform:rotate(90deg)}
@@ -102,7 +102,8 @@
   .faq details{border-bottom:1px solid #efe7d6}
   .faq details:last-child{border-bottom:none}
   .faq summary{cursor:pointer;list-style:none;position:relative;padding:13px 26px 13px 2px;
-    font:600 14.5px/1.45 var(--serif);color:var(--ink)}
+    font:600 14px/1.45 var(--serif);color:var(--ink-soft);scroll-margin-top:16px}
+  .faq details[open] summary{color:var(--ink)}
   .faq summary::-webkit-details-marker{display:none}
   .faq summary::after{content:"+";position:absolute;right:4px;top:11px;font-size:18px;color:var(--clay-deep);transition:transform .15s}
   .faq details[open] summary::after{content:"–"}
@@ -257,7 +258,7 @@
       <div class="faq">
         <div class="faq-h">常见问题</div>
 
-        <details>
+        <details name="faq">
           <summary>我还没被封，但有点担心，现在能做什么？</summary>
           <div class="a">
             <p>最有用的一件事：<b>趁现在就导出一份备份</b>。在 claude.ai 左下角头像 → Settings → Privacy →
@@ -267,7 +268,7 @@
           </div>
         </details>
 
-        <details>
+        <details name="faq">
           <summary>我主要用 Claude Code（命令行）或桌面端，能看吗？</summary>
           <div class="a">
             <p><b>好消息：</b>Claude Code 的对话存在<b>你自己电脑上</b>，账号被封也不会丢。</p>
@@ -276,7 +277,7 @@
           </div>
         </details>
 
-        <details>
+        <details name="faq" id="faqTrouble">
           <summary>拖进去打不开，或者图片、附件不见了？</summary>
           <div class="a">
             <p><b>提示「无法识别」：</b>确认你选的是 <code>conversations.json</code> 这个文件本身——不是 zip 压缩包，也不是别的 json。</p>
@@ -414,6 +415,11 @@ function handleFiles(files){
   const errEl=document.getElementById("err"); errEl.textContent="";
   let pending=files.length, loadedAny=false;
   if(!pending){return;}
+  // when a whole batch fails with nothing loaded, surface the troubleshooting FAQ
+  // right where the user needs it (the empathy refinement from the design review)
+  const surfaceHelp=()=>{const d=document.getElementById("faqTrouble");
+    if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"nearest"});}};
+  const finish=()=>{if(--pending===0){if(loadedAny)boot();else if(errEl.textContent)surfaceHelp();}};
   Array.from(files).forEach(f=>{
     const r=new FileReader();
     r.onload=()=>{
@@ -423,9 +429,9 @@ function handleFiles(files){
         if(kind){DATA[kind]=json;loadedAny=true;}
         else errEl.textContent="无法识别文件："+f.name+"（不是 Claude 导出的 json？）";
       }catch(e){errEl.textContent="解析失败："+f.name+" — "+e.message;}
-      if(--pending===0){ if(loadedAny) boot(); }
+      finish();
     };
-    r.onerror=()=>{errEl.textContent="读取失败："+f.name;if(--pending===0&&loadedAny)boot();};
+    r.onerror=()=>{errEl.textContent="读取失败："+f.name;finish();};
     r.readAsText(f);
   });
 }
